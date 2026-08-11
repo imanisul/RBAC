@@ -6,8 +6,7 @@ export const config = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: parseInt(process.env.PORT || '5000', 10),
 
-  // MongoDB
-  mongodbUri: process.env.MONGODB_URI || 'mongodb://localhost:27017/nexacrm',
+  mongodbUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/nexacrm',
 
   // JWT
   jwtAccessSecret: process.env.JWT_ACCESS_SECRET || 'dev-access-secret-change-in-production',

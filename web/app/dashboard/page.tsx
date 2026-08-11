@@ -33,8 +33,8 @@ export default function DashboardRedirectPage() {
 
   // Stable, deterministic loading state (rendered the same on Server and Client)
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0a0f1c]" suppressHydrationWarning>
-      <div className="flex flex-col items-center space-y-4" suppressHydrationWarning>
+    <div className="min-h-screen flex items-center justify-center bg-[#0a0f1c]">
+      <div className="flex flex-col items-center space-y-4">
         <div className="w-12 h-12 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div>
         <p className="text-slate-400 font-medium animate-pulse">Redirecting to your workspace...</p>
       </div>

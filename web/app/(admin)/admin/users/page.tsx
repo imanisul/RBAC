@@ -96,7 +96,7 @@ export default function UsersPage() {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
         <Shield className="w-16 h-16 text-slate-300 mb-4" />
-        <h2 className="text-xl font-semibold text-slate-900">Access Denied</h2>
+        <h2 className="text-xl font-semibold text-white">Access Denied</h2>
         <p className="text-slate-500 mt-2">You don&apos;t have permission to view this page.</p>
       </div>
     );
@@ -175,7 +175,7 @@ export default function UsersPage() {
             <input 
               type="text" 
               placeholder="Search by name or email..." 
-              className="w-full h-10 pl-9 pr-4 rounded-xl bg-white/5 border border-white/10 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none text-sm text-white placeholder-slate-500 transition-colors"
+              className="w-full h-10 pl-9 pr-4 rounded-xl bg-slate-900/5 border border-white/10 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none text-sm text-white placeholder-slate-500 transition-colors"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -204,7 +204,7 @@ export default function UsersPage() {
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="text-xs text-slate-400 uppercase bg-white/5 border-b border-white/10">
+            <thead className="text-xs text-slate-400 uppercase bg-slate-900/5 border-b border-white/10">
               <tr>
                 <th className="px-6 py-4 font-bold tracking-wider">User</th>
                 <th className="px-6 py-4 font-bold tracking-wider">Role</th>
@@ -231,7 +231,7 @@ export default function UsersPage() {
                 </tr>
               ) : (
                 users.map((u) => (
-                  <tr key={u._id} className="hover:bg-white/5 transition-colors group">
+                  <tr key={u._id} className="hover:bg-slate-900/5 transition-colors group">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-4">
                         <Avatar name={u.name} />
@@ -294,7 +294,7 @@ export default function UsersPage() {
         
         {/* Pagination */}
         {meta && meta.totalPages > 1 && (
-          <div className="px-6 py-4 border-t border-slate-100 flex items-center justify-between">
+          <div className="px-6 py-4 border-t border-white/10 flex items-center justify-between">
             <span className="text-sm text-slate-500">
               Showing <span className="font-medium">{(meta.page - 1) * meta.limit + 1}</span> to <span className="font-medium">{Math.min(meta.page * meta.limit, meta.total)}</span> of <span className="font-medium">{meta.total}</span> users
             </span>

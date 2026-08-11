@@ -67,24 +67,28 @@ export default function EmployeeDashboardPage() {
           value={stats?.myTasks} 
           icon={ListTodo}
           colorClass="bg-gradient-to-br from-brand-500 to-brand-700 shadow-brand-500/40"
+          isLoading={isLoading}
         />
         <StatCard 
           title="Completed Tasks" 
           value={stats?.completedTasks} 
           icon={CheckCircle2}
           colorClass="bg-gradient-to-br from-emerald-500 to-emerald-700 shadow-emerald-500/40"
+          isLoading={isLoading}
         />
         <StatCard 
           title="In Progress" 
           value={stats?.inProgressTasks} 
           icon={Activity}
           colorClass="bg-gradient-to-br from-amber-500 to-amber-700 shadow-amber-500/40"
+          isLoading={isLoading}
         />
         <StatCard 
           title="My Projects" 
           value={stats?.myProjects} 
           icon={Briefcase}
           colorClass="bg-gradient-to-br from-purple-500 to-purple-700 shadow-purple-500/40"
+          isLoading={isLoading}
         />
       </div>
     </div>

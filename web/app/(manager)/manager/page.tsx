@@ -9,7 +9,8 @@ import {
   Clock, 
   TrendingUp,
   AlertCircle,
-  Activity
+  Activity,
+  CheckCircle2
 } from 'lucide-react';
 import { dashboardService } from '@/services/dashboard.service';
 import { useAuth } from '@/providers/AuthProvider';
@@ -65,28 +66,32 @@ export default function ManagerDashboardPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <StatCard 
-          title="My Projects" 
+          title="Team Projects" 
           value={stats?.totalProjects} 
           icon={Briefcase}
-          colorClass="bg-gradient-to-br from-purple-500 to-purple-700 shadow-purple-500/40"
+          colorClass="bg-gradient-to-br from-brand-500 to-brand-700 shadow-brand-500/40"
+          isLoading={isLoading}
         />
         <StatCard 
           title="Active Tasks" 
           value={stats?.activeTasks} 
-          icon={Clock}
-          colorClass="bg-gradient-to-br from-brand-500 to-brand-700 shadow-brand-500/40"
+          icon={Activity}
+          colorClass="bg-gradient-to-br from-purple-500 to-purple-700 shadow-purple-500/40"
+          isLoading={isLoading}
         />
         <StatCard 
           title="Completed Tasks" 
           value={stats?.completedTasks} 
-          icon={CheckSquare}
+          icon={CheckCircle2}
           colorClass="bg-gradient-to-br from-emerald-500 to-emerald-700 shadow-emerald-500/40"
+          isLoading={isLoading}
         />
         <StatCard 
-          title="Team Size" 
+          title="Team Members" 
           value={stats?.teamSize} 
           icon={Users}
-          colorClass="bg-gradient-to-br from-orange-500 to-orange-700 shadow-orange-500/40"
+          colorClass="bg-gradient-to-br from-amber-500 to-amber-700 shadow-amber-500/40"
+          isLoading={isLoading}
         />
       </div>
     </div>

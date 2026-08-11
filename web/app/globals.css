@@ -15,18 +15,7 @@
   --color-brand-800: #3730a3;
   --color-brand-900: #312e81;
 
-  /* Deep Space Dark Palette */
-  --color-slate-50: #1e1e24;
-  --color-slate-100: #1a1a20;
-  --color-slate-200: #16161c;
-  --color-slate-300: #141419;
-  --color-slate-400: #2a2a35;
-  --color-slate-500: #3f3f4e;
-  --color-slate-600: #5a5a6e;
-  --color-slate-700: #828296;
-  --color-slate-800: #b4b4c3;
-  --color-slate-900: #f8f8f9;
-  --color-slate-950: #ffffff;
+  /* Deep Space Dark Palette (Removed to fallback to standard Tailwind Slate which is correctly scaled) */
 
   /* Neon Semantic Colors */
   --color-success-50: rgba(16, 185, 129, 0.1);
@@ -84,7 +73,7 @@
 
   body {
     background-color: var(--color-surface);
-    color: var(--color-slate-900);
+    color: var(--color-slate-200);
     font-family: var(--font-sans);
     line-height: 1.6;
     background-image: 

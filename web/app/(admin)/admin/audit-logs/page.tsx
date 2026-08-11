@@ -43,7 +43,7 @@ export default function AuditLogsPage() {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
         <ShieldAlert className="w-16 h-16 text-slate-300 mb-4" />
-        <h2 className="text-xl font-semibold text-slate-900">Access Denied</h2>
+        <h2 className="text-xl font-semibold text-white">Access Denied</h2>
         <p className="text-slate-500 mt-2">You don&apos;t have permission to view audit logs.</p>
       </div>
     );
@@ -85,7 +85,7 @@ export default function AuditLogsPage() {
       const displayValue = Array.isArray(value) ? value.join(', ') : String(value);
       return (
         <div key={key} className="text-xs text-slate-600 bg-slate-100 rounded px-2 py-1">
-          <span className="font-medium text-slate-700 capitalize">{key.replace(/([A-Z])/g, ' $1').trim()}:</span> {displayValue}
+          <span className="font-medium text-slate-200 capitalize">{key.replace(/([A-Z])/g, ' $1').trim()}:</span> {displayValue}
         </div>
       );
     });
@@ -106,7 +106,7 @@ export default function AuditLogsPage() {
             <input 
               type="text" 
               placeholder="Search by action, resource, or metadata..." 
-              className="w-full h-10 pl-9 pr-4 rounded-md border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm"
+              className="w-full h-10 pl-9 pr-4 rounded-md border border-white/10 focus:ring-2 focus:ring-blue-500 outline-none text-sm"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -152,7 +152,7 @@ export default function AuditLogsPage() {
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-200">
+            <thead className="text-xs text-slate-500 uppercase bg-slate-50 border-b border-white/10">
               <tr>
                 <th className="px-6 py-4 font-semibold">Timestamp</th>
                 <th className="px-6 py-4 font-semibold">User</th>
@@ -180,9 +180,9 @@ export default function AuditLogsPage() {
                 </tr>
               ) : (
                 logs.map((log) => (
-                  <tr key={log._id} className="bg-white hover:bg-slate-50/50 transition-colors">
+                  <tr key={log._id} className="bg-slate-900 hover:bg-slate-50/50 transition-colors">
                     <td className="px-6 py-4 whitespace-nowrap text-slate-500">
-                      <div className="font-medium text-slate-700">{format(new Date(log.createdAt), 'MMM d, yyyy')}</div>
+                      <div className="font-medium text-slate-200">{format(new Date(log.createdAt), 'MMM d, yyyy')}</div>
                       <div className="text-xs">{format(new Date(log.createdAt), 'h:mm:ss a')}</div>
                     </td>
                     <td className="px-6 py-4">
@@ -190,7 +190,7 @@ export default function AuditLogsPage() {
                         <div className="flex items-center gap-3">
                           <Avatar name={(log.userId as { name: string }).name || 'System'} size="sm" />
                           <div>
-                            <div className="font-medium text-slate-900">{(log.userId as { name: string }).name}</div>
+                            <div className="font-medium text-white">{(log.userId as { name: string }).name}</div>
                             <div className="text-xs text-slate-500">{log.ipAddress || 'Unknown IP'}</div>
                           </div>
                         </div>
@@ -200,7 +200,7 @@ export default function AuditLogsPage() {
                             <Server className="w-4 h-4" />
                           </div>
                           <div>
-                            <div className="font-medium text-slate-900">System</div>
+                            <div className="font-medium text-white">System</div>
                             <div className="text-xs text-slate-500">{log.ipAddress || 'Unknown IP'}</div>
                           </div>
                         </div>
@@ -213,7 +213,7 @@ export default function AuditLogsPage() {
                       </Badge>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="flex items-center gap-1.5 text-slate-700 font-medium">
+                      <div className="flex items-center gap-1.5 text-slate-200 font-medium">
                         {log.resource === 'user' && <Users className="w-4 h-4 text-blue-500" />}
                         {log.resource === 'project' && <FileText className="w-4 h-4 text-violet-500" />}
                         {log.resource === 'task' && <Activity className="w-4 h-4 text-emerald-500" />}
@@ -244,7 +244,7 @@ export default function AuditLogsPage() {
         
         {/* Pagination */}
         {meta && meta.totalPages > 1 && (
-          <div className="px-6 py-4 border-t border-slate-100 flex items-center justify-between">
+          <div className="px-6 py-4 border-t border-white/10 flex items-center justify-between">
             <span className="text-sm text-slate-500">
               Showing <span className="font-medium">{(meta.page - 1) * meta.limit + 1}</span> to <span className="font-medium">{Math.min(meta.page * meta.limit, meta.total)}</span> of <span className="font-medium">{meta.total}</span> logs
             </span>

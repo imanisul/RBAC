@@ -196,7 +196,7 @@ export default function TasksPage() {
 
   // Group tasks by status for Kanban view
   const columns = [
-    { id: TaskStatus.TODO, title: 'To Do', color: 'bg-slate-100 border-slate-200 text-slate-800' },
+    { id: TaskStatus.TODO, title: 'To Do', color: 'bg-slate-100 border-white/10 text-slate-200' },
     { id: TaskStatus.IN_PROGRESS, title: 'In Progress', color: 'bg-blue-50 border-blue-200 text-blue-800' },
     { id: TaskStatus.REVIEW, title: 'Review', color: 'bg-violet-50 border-violet-200 text-violet-800' },
     { id: TaskStatus.COMPLETED, title: 'Completed', color: 'bg-emerald-50 border-emerald-200 text-emerald-800' },
@@ -235,7 +235,7 @@ export default function TasksPage() {
             <input 
               type="text" 
               placeholder="Search tasks..." 
-              className="w-full h-10 pl-9 pr-4 rounded-md border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm"
+              className="w-full h-10 pl-9 pr-4 rounded-md border border-white/10 focus:ring-2 focus:ring-blue-500 outline-none text-sm"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -265,11 +265,11 @@ export default function TasksPage() {
             const columnTasks = tasks.filter((t) => t.status === column.id);
             
             return (
-              <div key={column.id} className="w-80 flex flex-col h-full bg-slate-100/50 rounded-xl border border-slate-200">
+              <div key={column.id} className="w-80 flex flex-col h-full bg-slate-100/50 rounded-xl border border-white/10">
                 {/* Column Header */}
                 <div className={`p-4 border-b rounded-t-xl flex items-center justify-between ${column.color}`}>
                   <h3 className="font-semibold">{column.title}</h3>
-                  <span className="text-xs font-medium px-2 py-1 rounded-full bg-white/50">
+                  <span className="text-xs font-medium px-2 py-1 rounded-full bg-slate-900/50">
                     {columnTasks.length}
                   </span>
                 </div>
@@ -278,7 +278,7 @@ export default function TasksPage() {
                 <div className="flex-1 overflow-y-auto p-3 space-y-3">
                   {isLoading ? (
                     [1, 2].map(i => (
-                      <div key={i} className="bg-white p-4 rounded-lg shadow-sm border border-slate-200">
+                      <div key={i} className="bg-slate-900 p-4 rounded-lg shadow-sm border border-white/10">
                         <div className="skeleton h-4 w-3/4 mb-3" />
                         <div className="skeleton h-3 w-1/2 mb-4" />
                         <div className="flex justify-between">
@@ -288,7 +288,7 @@ export default function TasksPage() {
                       </div>
                     ))
                   ) : columnTasks.length === 0 ? (
-                    <div className="text-center py-8 text-slate-400 text-sm border-2 border-dashed border-slate-200 rounded-lg">
+                    <div className="text-center py-8 text-slate-400 text-sm border-2 border-dashed border-white/10 rounded-lg">
                       No tasks in this list
                     </div>
                   ) : (
@@ -320,7 +320,7 @@ export default function TasksPage() {
                             </div>
                           </div>
                           
-                          <h4 className="font-medium text-slate-900 text-sm mb-1 leading-snug">
+                          <h4 className="font-medium text-white text-sm mb-1 leading-snug">
                             {task.title}
                           </h4>
                           
@@ -348,7 +348,7 @@ export default function TasksPage() {
                             {task.assignedTo ? (
                               <Avatar name={(task.assignedTo as { name?: string }).name || 'User'} size="sm" className="w-6 h-6 text-[10px]" />
                             ) : (
-                              <div className="w-6 h-6 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center border-dashed" title="Unassigned">
+                              <div className="w-6 h-6 rounded-full bg-slate-100 border border-white/10 flex items-center justify-center border-dashed" title="Unassigned">
                                 <span className="text-[10px] text-slate-400">?</span>
                               </div>
                             )}
@@ -356,9 +356,9 @@ export default function TasksPage() {
 
                           {/* Quick Status Update - Only visible to assigned user or admin/manager */}
                           {(canCreate || (task.assignedTo as { _id?: string })?._id === currentUser?._id) && (
-                            <div className="mt-3 pt-3 border-t border-slate-100">
+                            <div className="mt-3 pt-3 border-t border-white/10">
                               <select 
-                                className="w-full text-xs bg-slate-50 border border-slate-200 rounded p-1 text-slate-600 cursor-pointer outline-none focus:ring-1 focus:ring-blue-500"
+                                className="w-full text-xs bg-slate-50 border border-white/10 rounded p-1 text-slate-600 cursor-pointer outline-none focus:ring-1 focus:ring-blue-500"
                                 value={task.status}
                                 onChange={(e) => updateStatusMutation.mutate({ id: task._id, status: e.target.value as TaskStatus })}
                               >
@@ -395,11 +395,11 @@ export default function TasksPage() {
           />
           
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-slate-700">Description</label>
+            <label className="block text-sm font-medium text-slate-200">Description</label>
             <textarea
               {...register('description')}
               rows={3}
-              className="flex w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+              className="flex w-full rounded-md border border-white/10 bg-slate-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
               placeholder="Detailed task description..."
             />
             {errors.description && <p className="text-sm text-red-500 mt-1">{errors.description.message}</p>}
@@ -465,7 +465,7 @@ export default function TasksPage() {
             />
           </div>
 
-          <div className="pt-4 flex gap-3 justify-end border-t border-slate-100">
+          <div className="pt-4 flex gap-3 justify-end border-t border-white/10">
             <Button type="button" variant="ghost" onClick={closeModal}>Cancel</Button>
             <Button 
               type="submit" 

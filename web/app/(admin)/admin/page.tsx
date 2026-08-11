@@ -81,33 +81,29 @@ export default function AdminDashboardPage() {
           title="Total Users" 
           value={stats?.totalUsers} 
           icon={Users}
-          trend={12}
-          trendLabel="vs last month"
           colorClass="bg-gradient-to-br from-brand-500 to-brand-700 shadow-brand-500/40"
+          isLoading={isLoading}
         />
         <StatCard 
           title="Active Projects" 
           value={stats?.activeProjects} 
           icon={Briefcase}
-          trend={5}
-          trendLabel="vs last month"
           colorClass="bg-gradient-to-br from-purple-500 to-purple-700 shadow-purple-500/40"
+          isLoading={isLoading}
         />
         <StatCard 
           title="Total Tasks" 
           value={stats?.totalTasks} 
           icon={ListTodo}
-          trend={24}
-          trendLabel="vs last month"
           colorClass="bg-gradient-to-br from-emerald-500 to-emerald-700 shadow-emerald-500/40"
+          isLoading={isLoading}
         />
         <StatCard 
           title="Pending Tasks" 
           value={stats?.pendingTasks} 
           icon={Clock}
-          trend={-2}
-          trendLabel="vs last month"
           colorClass="bg-gradient-to-br from-amber-500 to-amber-700 shadow-amber-500/40"
+          isLoading={isLoading}
         />
       </div>
 
@@ -134,7 +130,7 @@ export default function AdminDashboardPage() {
               <div className="space-y-6">
                 {stats.recentActivity.map((log: { _id: string; action: string; user?: { name: string }; createdAt: string; resource?: string }) => (
                   <div key={log._id} className="flex items-start gap-4 relative group">
-                    <div className="absolute left-5 top-10 bottom-[-1.5rem] w-px bg-white/10 last:hidden" />
+                    <div className="absolute left-5 top-10 bottom-[-1.5rem] w-px bg-slate-900/10 last:hidden" />
                     
                     <div className="w-10 h-10 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center flex-shrink-0 z-10 text-slate-400 group-hover:bg-brand-500/20 group-hover:text-brand-400 group-hover:border-brand-500/30 transition-colors duration-300">
                       {log.action.includes('CREATED') ? <CheckSquare size={18} /> : 

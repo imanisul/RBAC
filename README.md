@@ -1,39 +1,114 @@
 # NexaCRM
 
-Hey there! Welcome to the NexaCRM repository. This is a Role-Based Access Control (RBAC) CRM and Project Management application built as a Full-Stack Developer assessment project. 
+A complete, production-ready Role-Based Access Control (RBAC) CRM and Project Management application. This project demonstrates advanced full-stack development practices including robust backend security, containerization, and a modern responsive interface.
 
-The goal here is to demonstrate a production-ready, secure SaaS product rather than just a basic tutorial app. I've focused heavily on backend-enforced security, clean architecture, and a polished user experience.
+## 🌟 Core Features
 
-## What's inside?
+- **Backend-enforced RBAC**: Three distinct roles (`Admin`, `Manager`, `Employee`) with strict server-side access controls protecting all routes.
+- **Secure Authentication**: JWT access tokens, HTTP-only refresh cookies, bcrypt password hashing, and token rotation.
+- **Comprehensive CRUD Operations**: Fully functional User, Project, and Task lifecycles with connected data mapping.
+- **Advanced Dashboard**: Real-time visualization of MongoDB statistics including Tasks by status and recent system activity.
+- **Audit Logging**: Immutable tracking of critical system events (`LOGIN`, `USER_CREATED`, `TASK_DELETED`, etc.).
+- **Search, Filter & Pagination**: Server-side pagination, structured filtering, and optimized MongoDB index-backed search across all models.
+- **Security Best Practices**: Rate limiting, Helmet protection, Zod validation, XSS mitigation, and CORS configuration.
 
-The project is split into a monorepo structure:
-- **`server/`**: The backend API. Built with Node.js, Express, TypeScript, and MongoDB. It handles authentication, authorization, and all the core business logic.
-- **`web/`**: The frontend application. Built with Next.js 14 (App Router), React, TypeScript, and Tailwind CSS for a modern, responsive interface.
+## 🛠 Tech Stack
 
-## Key Features
-
-- **Backend-enforced RBAC**: Three distinct roles (Admin, Manager, Employee) with strict access controls enforced at the API level (not just hidden on the frontend).
-- **Secure Authentication**: JWT access tokens paired with HTTP-only cookie refresh tokens, token rotation, and bcrypt password hashing.
-- **Project & Task Management**: Managers can oversee projects and tasks, while employees interact only with what's assigned to them.
-- **Audit Logging**: Comprehensive tracking of user actions across the system.
-- **Modern UI**: A responsive, premium dashboard built with Tailwind CSS and Next.js.
-
-## Tech Stack Overview
-
-- **Frontend**: Next.js, React, TypeScript, Tailwind CSS, TanStack Query, React Hook Form, Zod.
+- **Frontend**: Next.js 14, React, TypeScript, Tailwind CSS, TanStack Query, React Hook Form, Zod.
 - **Backend**: Node.js, Express, TypeScript, Mongoose, Zod, JWT.
-- **Database**: MongoDB (Local via Docker for dev, Atlas for prod).
-- **Tooling**: Docker, Docker Compose, Jest, Supertest, ESLint, Prettier, GitHub Actions (CI).
+- **Database**: MongoDB (Local or Atlas).
+- **Tooling**: Docker, Docker Compose, Jest (Testing), Supertest, GitHub Actions (CI/CD).
 
-## Getting Started
+---
 
-*(More detailed instructions will be added as the project nears completion!)*
+## 🐳 Docker Setup (Recommended)
 
-For now, you'll need Node.js and Docker installed.
+The entire application is completely containerized.
 
-1. Clone the repo
-2. Set up your `.env` files (check the `.env.example` templates)
-3. Run `npm install` in both `server/` and `web/` directories.
-4. Fire up the database and services using Docker.
+1. Create your `.env` files in `server/` and `web/` based on the `.env.example` files.
+2. Build and start the cluster:
+```bash
+docker compose up --build
+```
+3. Access the application:
+- Frontend: `http://localhost:3000`
+- Backend API: `http://localhost:5001`
+- MongoDB: automatically bridged at `mongodb://mongo:27017/nexacrm` for the server container.
 
-Feel free to poke around the codebase. Security and clean architecture were the main priorities here.
+---
+
+## 💻 Local Development Setup
+
+If you prefer to run the services individually against a local MongoDB instance:
+
+### 1. Database
+Ensure your local MongoDB is running:
+```text
+mongodb://127.0.0.1:27017/nexacrm
+```
+
+### 2. Backend (Server)
+```bash
+cd server
+npm install
+npm run dev
+```
+
+### 3. Frontend (Web)
+```bash
+cd web
+npm install
+npm run dev
+```
+
+---
+
+## 🧪 Testing & CI/CD
+
+This repository enforces strict code quality and integration testing.
+
+### Run Unit & Integration Tests
+The backend features an isolated testing environment using `MongoMemoryServer` to ensure your development database is never accidentally wiped.
+
+```bash
+cd server
+npm test
+```
+
+### Test Coverage
+To generate a comprehensive test coverage report for Authentication, Authorization, RBAC, CRUD, and Services:
+
+```bash
+cd server
+npm run test:coverage
+```
+
+### CI/CD Pipeline
+A GitHub Actions workflow is defined in `.github/workflows/ci.yml`. It automatically triggers on every `push` and `pull_request` to verify:
+1. TypeScript compilation (`tsc --noEmit`)
+2. ESLint checks
+3. Unit and Integration tests
+
+---
+
+## 🔍 Search, Filter, & Pagination Architecture
+
+The API uses optimized server-side logic to handle large datasets:
+- **Search**: Mongoose regex indexing on text fields (Names, Emails).
+- **Filtering**: Structured query parameters (e.g. `/api/tasks?status=IN_PROGRESS&priority=HIGH`).
+- **Pagination**: Zero-client-overload fetching. The API responds with strict paginated metadata:
+  ```json
+  {
+    "data": [...],
+    "pagination": { "page": 1, "limit": 10, "total": 100, "totalPages": 10 }
+  }
+  ```
+
+---
+
+## 🎨 Professional UI/UX
+
+The frontend leverages a fully custom Dark Mode Glassmorphic Design System constructed with Tailwind CSS `v4`.
+- **Responsive Table Strategy**: Tables horizontally scale effectively, and grid layouts stack on mobile (`375px` to `1440px`).
+- **Contrast & Accessibility**: Strict token definitions ensure no "white-on-white" text issues occur across Modals, Inputs, or Dropdowns.
+- **Graceful Error States**: API failures are met with visual user-friendly toast notifications and localized error cards, not raw JSON outputs.

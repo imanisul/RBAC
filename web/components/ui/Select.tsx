@@ -32,7 +32,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
           >
             {/* Make the first option a placeholder if value is empty */}
             {options.map((option) => (
-              <option key={option.value} value={option.value}>
+              <option key={option.value} value={option.value} className="bg-slate-900 text-white">
                 {option.label}
               </option>
             ))}

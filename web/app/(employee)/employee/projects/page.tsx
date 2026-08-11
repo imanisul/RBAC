@@ -62,7 +62,7 @@ export default function ProjectsPage() {
 
   // Mutations
   const createMutation = useMutation({
-    mutationFn: projectService.createProject,
+    mutationFn: (data: ProjectFormValues) => projectService.createProject(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['projects'] });
       toast.success('Project created successfully');
@@ -105,7 +105,7 @@ export default function ProjectsPage() {
     },
   });
 
-  const selectedMembers = watch('members') || [];
+  const selectedMembers: string[] = watch('members') || [];
 
   const openCreateModal = () => {
     setEditingProject(null);
@@ -188,7 +188,7 @@ export default function ProjectsPage() {
             <input 
               type="text" 
               placeholder="Search projects..." 
-              className="w-full h-10 pl-9 pr-4 rounded-md border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm"
+              className="w-full h-10 pl-9 pr-4 rounded-md border border-white/10 focus:ring-2 focus:ring-blue-500 outline-none text-sm"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -236,7 +236,7 @@ export default function ProjectsPage() {
       ) : projects.length === 0 ? (
         <Card className="py-16 text-center">
           <Briefcase className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-slate-900">No projects found</h3>
+          <h3 className="text-lg font-medium text-white">No projects found</h3>
           <p className="text-slate-500 mt-1 max-w-sm mx-auto">
             {search || statusFilter ? 'Try adjusting your filters.' : 'Get started by creating your first project.'}
           </p>
@@ -246,7 +246,7 @@ export default function ProjectsPage() {
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {projects.map((project) => (
+          {projects.map((project: Project) => (
             <Card key={project._id} className="flex flex-col hover:shadow-md transition-shadow group relative">
               <CardContent className="p-6 flex-1 flex flex-col">
                 <div className="flex justify-between items-start mb-4">
@@ -279,14 +279,14 @@ export default function ProjectsPage() {
                   )}
                 </div>
                 
-                <h3 className="text-xl font-bold text-slate-900 mb-2 line-clamp-1">
+                <h3 className="text-xl font-bold text-white mb-2 line-clamp-1">
                   {project.name}
                 </h3>
                 <p className="text-slate-600 text-sm mb-6 line-clamp-2 flex-1">
                   {project.description}
                 </p>
                 
-                <div className="mt-auto border-t border-slate-100 pt-4 flex items-center justify-between">
+                <div className="mt-auto border-t border-white/10 pt-4 flex items-center justify-between">
                   <div className="flex items-center text-xs text-slate-500">
                     <Calendar className="w-3.5 h-3.5 mr-1" />
                     {format(new Date(project.createdAt), 'MMM d, yyyy')}
@@ -331,7 +331,7 @@ export default function ProjectsPage() {
             >
               Previous
             </Button>
-            <div className="flex items-center px-4 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-md">
+            <div className="flex items-center px-4 text-sm font-medium text-slate-200 bg-slate-900 border border-white/10 rounded-md">
               Page {meta.page} of {meta.totalPages}
             </div>
             <Button 
@@ -361,11 +361,11 @@ export default function ProjectsPage() {
           />
           
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-slate-700">Description</label>
+            <label className="block text-sm font-medium text-slate-200">Description</label>
             <textarea
               {...register('description')}
               rows={4}
-              className="flex w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+              className="flex w-full rounded-md border border-white/10 bg-slate-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
               placeholder="Describe the project goals and scope..."
             />
             {errors.description && <p className="text-sm text-red-500 mt-1">{errors.description.message}</p>}
@@ -386,8 +386,8 @@ export default function ProjectsPage() {
 
           {/* Members Selection */}
           <div className="space-y-1.5 pt-2">
-            <label className="block text-sm font-medium text-slate-700">Project Members</label>
-            <div className="max-h-48 overflow-y-auto border border-slate-200 rounded-md divide-y divide-slate-100">
+            <label className="block text-sm font-medium text-slate-200">Project Members</label>
+            <div className="max-h-48 overflow-y-auto border border-white/10 rounded-md divide-y divide-slate-100">
               {availableUsers.map((u) => {
                 const isSelected = selectedMembers.includes(u._id);
                 return (
@@ -396,12 +396,12 @@ export default function ProjectsPage() {
                       type="checkbox"
                       value={u._id}
                       {...register('members')}
-                      className="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500"
+                      className="w-4 h-4 text-blue-600 rounded border-white/10 focus:ring-blue-500"
                     />
                     <div className="ml-3 flex items-center gap-3">
                       <Avatar name={u.name} size="sm" />
                       <div>
-                        <p className="text-sm font-medium text-slate-900">{u.name}</p>
+                        <p className="text-sm font-medium text-white">{u.name}</p>
                         <p className="text-xs text-slate-500">{u.email}</p>
                       </div>
                     </div>
@@ -412,7 +412,7 @@ export default function ProjectsPage() {
             {errors.members && <p className="text-sm text-red-500 mt-1">{errors.members.message}</p>}
           </div>
 
-          <div className="pt-4 flex gap-3 justify-end border-t border-slate-100">
+          <div className="pt-4 flex gap-3 justify-end border-t border-white/10">
             <Button type="button" variant="ghost" onClick={closeModal}>Cancel</Button>
             <Button 
               type="submit" 

@@ -51,20 +51,20 @@ export function Modal({ isOpen, onClose, title, description, children, className
       <div 
         ref={modalRef}
         className={cn(
-          'relative w-full max-w-lg bg-white rounded-xl shadow-xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh] animate-slide-up',
+          'relative w-full max-w-lg bg-slate-900 rounded-xl shadow-xl border border-white/10 overflow-hidden flex flex-col max-h-[90vh] animate-slide-up text-white',
           className
         )}
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
       >
-        <div className="flex items-start justify-between px-6 py-4 border-b border-slate-100">
+        <div className="flex items-start justify-between px-6 py-4 border-b border-white/10">
           <div>
-            <h2 id="modal-title" className="text-lg font-semibold text-slate-900">
+            <h2 id="modal-title" className="text-lg font-semibold text-white">
               {title}
             </h2>
             {description && (
-              <p className="mt-1 text-sm text-slate-500">{description}</p>
+              <p className="mt-1 text-sm text-slate-400">{description}</p>
             )}
           </div>
           <button

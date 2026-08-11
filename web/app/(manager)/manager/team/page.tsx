@@ -42,7 +42,7 @@ export default function ManagerTeamPage() {
       ) : teamMembers.length === 0 ? (
         <Card className="py-16 text-center">
           <UsersIcon className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-slate-900">No team members found</h3>
+          <h3 className="text-lg font-medium text-white">No team members found</h3>
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -52,7 +52,7 @@ export default function ManagerTeamPage() {
                 <div className="flex items-center gap-4">
                   <Avatar name={member.name} size="lg" />
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-base font-bold text-slate-900 truncate">{member.name}</h3>
+                    <h3 className="text-base font-bold text-white truncate">{member.name}</h3>
                     <p className="text-sm text-slate-500 truncate">{member.email}</p>
                     <div className="mt-2 flex gap-2">
                       <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${
