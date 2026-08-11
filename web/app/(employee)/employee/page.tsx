@@ -13,7 +13,6 @@ import { dashboardService } from '@/services/dashboard.service';
 import { useAuth } from '@/providers/AuthProvider';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
-import { formatDistanceToNow } from 'date-fns';
 
 const StatCard = ({ title, value, icon: Icon, colorClass, isLoading }: { title: string; value: string | number | undefined; icon: React.ElementType; colorClass: string; isLoading?: boolean }) => (
   <div className="glass-card rounded-2xl overflow-hidden animate-fade-in group relative">

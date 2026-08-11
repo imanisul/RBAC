@@ -17,6 +17,7 @@ import { useAuth } from '@/providers/AuthProvider';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
 import { formatDistanceToNow } from 'date-fns';
+import { ClientOnly } from '@/components/layout/ClientOnly';
 
 const StatCard = ({ title, value, icon: Icon, trend, trendLabel, colorClass, isLoading }: { title: string; value: string | number | undefined; icon: React.ElementType; trend?: number; trendLabel?: string; colorClass: string; isLoading?: boolean }) => (
   <div className="glass-card rounded-2xl overflow-hidden animate-fade-in group relative">
@@ -148,7 +149,9 @@ export default function AdminDashboardPage() {
                         <span className="font-medium text-brand-300">{log.resource}</span>
                       </p>
                       <p className="text-xs text-slate-500 mt-1">
-                        {formatDistanceToNow(new Date(log.createdAt), { addSuffix: true })}
+                        <ClientOnly fallback={<span>Just now</span>}>
+                          {formatDistanceToNow(new Date(log.createdAt), { addSuffix: true })}
+                        </ClientOnly>
                       </p>
                     </div>
                   </div>

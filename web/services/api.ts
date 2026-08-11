@@ -63,8 +63,10 @@ api.interceptors.response.use(
         return api(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError as AxiosError);
-        // Let the application layer handle the redirect (e.g., AuthProvider)
-        // rather than hard-reloading the page, which breaks SPA experience.
+        // If refresh fails, forcefully redirect to login to break any potential loops
+        if (typeof window !== 'undefined') {
+          window.location.href = '/login';
+        }
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;
