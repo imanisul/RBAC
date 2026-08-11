@@ -45,10 +45,10 @@ router.patch(
   (req, res, next) => projectController.update(req, res, next)
 );
 
-// DELETE /api/projects/:id — Admin and Manager (ownership check in service)
+// DELETE /api/projects/:id — Admin only
 router.delete(
   '/:id',
-  authorize(UserRole.ADMIN, UserRole.MANAGER),
+  authorize(UserRole.ADMIN),
   validate(objectIdParamSchema, 'params'),
   (req, res, next) => projectController.delete(req, res, next)
 );

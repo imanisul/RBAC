@@ -9,9 +9,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { format } from 'date-fns';
 
-import { userService } from '@/services/user.service';
+import { userService, CreateUserPayload } from '@/services/user.service';
 import { useAuth } from '@/providers/AuthProvider';
-import { UserRole, User } from '@/types';
+import { UserRole, User, ApiError } from '@/types';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -44,16 +44,6 @@ export default function UsersPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
 
-  // Check permissions (Admin only)
-  if (currentUser?.role !== UserRole.ADMIN) {
-    return (
-      <div className="flex flex-col items-center justify-center py-20 text-center">
-        <Shield className="w-16 h-16 text-slate-300 mb-4" />
-        <h2 className="text-xl font-semibold text-slate-900">Access Denied</h2>
-        <p className="text-slate-500 mt-2">You don't have permission to view this page.</p>
-      </div>
-    );
-  }
 
   // Fetch users
   const { data: response, isLoading } = useQuery({
@@ -69,19 +59,19 @@ export default function UsersPage() {
       toast.success('User created successfully');
       closeModal();
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast.error(error.response?.data?.message || 'Failed to create user');
     },
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: any }) => userService.updateUser(id, data),
+    mutationFn: ({ id, data }: { id: string; data: Partial<UserFormValues> }) => userService.updateUser(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
       toast.success('User updated successfully');
       closeModal();
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast.error(error.response?.data?.message || 'Failed to update user');
     },
   });
@@ -96,10 +86,21 @@ export default function UsersPage() {
   });
 
   // Form setup
-  const { register, handleSubmit, reset, setValue, formState: { errors } } = useForm<UserFormValues>({
+  const { register, handleSubmit, reset, formState: { errors } } = useForm<UserFormValues>({
     resolver: zodResolver(userSchema),
     defaultValues: { role: UserRole.EMPLOYEE },
   });
+
+  // Check permissions (Admin only)
+  if (currentUser?.role !== UserRole.ADMIN) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center">
+        <Shield className="w-16 h-16 text-slate-300 mb-4" />
+        <h2 className="text-xl font-semibold text-slate-900">Access Denied</h2>
+        <p className="text-slate-500 mt-2">You don&apos;t have permission to view this page.</p>
+      </div>
+    );
+  }
 
   const openCreateModal = () => {
     setEditingUser(null);
@@ -127,7 +128,7 @@ export default function UsersPage() {
   const onSubmit = (data: UserFormValues) => {
     if (editingUser) {
       // Update
-      const payload: any = { name: data.name, email: data.email };
+      const payload: Partial<UserFormValues> = { name: data.name, email: data.email };
       updateMutation.mutate({ id: editingUser._id, data: payload });
       // Role update happens separately in a real system or combined if API allows
       // For this API, we have a separate patch route for role, so we do it if changed
@@ -140,7 +141,7 @@ export default function UsersPage() {
         toast.error('Password is required for new users');
         return;
       }
-      createMutation.mutate(data as any);
+      createMutation.mutate(data as CreateUserPayload);
     }
   };
 
@@ -174,7 +175,7 @@ export default function UsersPage() {
             <input 
               type="text" 
               placeholder="Search by name or email..." 
-              className="w-full h-10 pl-9 pr-4 rounded-md border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm"
+              className="w-full h-10 pl-9 pr-4 rounded-xl bg-white/5 border border-white/10 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none text-sm text-white placeholder-slate-500 transition-colors"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -203,16 +204,16 @@ export default function UsersPage() {
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-200">
+            <thead className="text-xs text-slate-400 uppercase bg-white/5 border-b border-white/10">
               <tr>
-                <th className="px-6 py-4 font-semibold">User</th>
-                <th className="px-6 py-4 font-semibold">Role</th>
-                <th className="px-6 py-4 font-semibold">Status</th>
-                <th className="px-6 py-4 font-semibold">Joined</th>
-                <th className="px-6 py-4 font-semibold text-right">Actions</th>
+                <th className="px-6 py-4 font-bold tracking-wider">User</th>
+                <th className="px-6 py-4 font-bold tracking-wider">Role</th>
+                <th className="px-6 py-4 font-bold tracking-wider">Status</th>
+                <th className="px-6 py-4 font-bold tracking-wider">Joined</th>
+                <th className="px-6 py-4 font-bold tracking-wider text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-white/5">
               {isLoading ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-12 text-center">
@@ -230,13 +231,13 @@ export default function UsersPage() {
                 </tr>
               ) : (
                 users.map((u) => (
-                  <tr key={u._id} className="bg-white hover:bg-slate-50/50 transition-colors">
+                  <tr key={u._id} className="hover:bg-white/5 transition-colors group">
                     <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-4">
                         <Avatar name={u.name} />
                         <div>
-                          <div className="font-medium text-slate-900">{u.name}</div>
-                          <div className="text-slate-500">{u.email}</div>
+                          <div className="font-bold text-white group-hover:text-brand-300 transition-colors">{u.name}</div>
+                          <div className="text-slate-400 text-xs mt-0.5">{u.email}</div>
                         </div>
                       </div>
                     </td>

@@ -36,8 +36,15 @@ api.interceptors.response.use(
   async (error: AxiosError) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
 
-    // If 401 and not already retrying
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    // If 401 and not already retrying, and not an auth route
+    if (
+      error.response?.status === 401 && 
+      !originalRequest._retry &&
+      originalRequest.url && 
+      !originalRequest.url.includes('/auth/login') &&
+      !originalRequest.url.includes('/auth/refresh') &&
+      !originalRequest.url.includes('/auth/logout')
+    ) {
       if (isRefreshing) {
         // Queue the request while refreshing
         return new Promise((resolve, reject) => {
@@ -56,10 +63,8 @@ api.interceptors.response.use(
         return api(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError as AxiosError);
-        // Redirect to login
-        if (typeof window !== 'undefined') {
-          window.location.href = '/login';
-        }
+        // Let the application layer handle the redirect (e.g., AuthProvider)
+        // rather than hard-reloading the page, which breaks SPA experience.
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;

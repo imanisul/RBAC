@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Search, CheckSquare, Clock, AlignLeft, Calendar, Flag, Edit2, Trash2 } from 'lucide-react';
+import { Plus, Search, CheckSquare, Clock, AlignLeft, Calendar, Flag, Edit2, Trash2, Briefcase } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -12,7 +12,7 @@ import { format } from 'date-fns';
 import { taskService } from '@/services/task.service';
 import { projectService } from '@/services/project.service';
 import { useAuth } from '@/providers/AuthProvider';
-import { UserRole, TaskStatus, TaskPriority, Task, Project } from '@/types';
+import { UserRole, TaskStatus, TaskPriority, Task, Project, ApiError } from '@/types';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -73,19 +73,19 @@ export default function TasksPage() {
       toast.success('Task created successfully');
       closeModal();
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast.error(error.response?.data?.message || 'Failed to create task');
     },
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: any }) => taskService.updateTask(id, data),
+    mutationFn: ({ id, data }: { id: string; data: Partial<TaskFormValues> }) => taskService.updateTask(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
       toast.success('Task updated successfully');
       closeModal();
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast.error(error.response?.data?.message || 'Failed to update task');
     },
   });
@@ -97,7 +97,7 @@ export default function TasksPage() {
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
       toast.success('Task status updated');
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast.error(error.response?.data?.message || 'Failed to update status');
     },
   });
@@ -108,7 +108,7 @@ export default function TasksPage() {
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
       toast.success('Task deleted');
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast.error(error.response?.data?.message || 'Failed to delete task');
     },
   });
@@ -302,7 +302,7 @@ export default function TasksPage() {
                             
                             {/* Actions Dropdown / Icons */}
                             <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                              {(canCreate || (task.createdBy as any)._id === currentUser?._id) && (
+                              {(canCreate || (task.createdBy as { _id?: string })._id === currentUser?._id) && (
                                 <>
                                   <button onClick={() => openEditModal(task)} className="text-slate-400 hover:text-blue-600">
                                     <Edit2 className="w-3.5 h-3.5" />
@@ -339,14 +339,14 @@ export default function TasksPage() {
                                 </span>
                               )}
                               
-                              <div className="flex items-center" title={(task.projectId as any).name}>
+                              <div className="flex items-center" title={(task.projectId as { name?: string }).name}>
                                 <Briefcase className="w-3 h-3 mr-1 text-slate-400" />
-                                <span className="truncate max-w-[80px]">{(task.projectId as any).name}</span>
+                                <span className="truncate max-w-[80px]">{(task.projectId as { name?: string }).name}</span>
                               </div>
                             </div>
                             
                             {task.assignedTo ? (
-                              <Avatar name={(task.assignedTo as any).name} size="sm" className="w-6 h-6 text-[10px]" />
+                              <Avatar name={(task.assignedTo as { name?: string }).name || 'User'} size="sm" className="w-6 h-6 text-[10px]" />
                             ) : (
                               <div className="w-6 h-6 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center border-dashed" title="Unassigned">
                                 <span className="text-[10px] text-slate-400">?</span>
@@ -355,7 +355,7 @@ export default function TasksPage() {
                           </div>
 
                           {/* Quick Status Update - Only visible to assigned user or admin/manager */}
-                          {(canCreate || (task.assignedTo as any)?._id === currentUser?._id) && (
+                          {(canCreate || (task.assignedTo as { _id?: string })?._id === currentUser?._id) && (
                             <div className="mt-3 pt-3 border-t border-slate-100">
                               <select 
                                 className="w-full text-xs bg-slate-50 border border-slate-200 rounded p-1 text-slate-600 cursor-pointer outline-none focus:ring-1 focus:ring-blue-500"
@@ -423,7 +423,10 @@ export default function TasksPage() {
               error={errors.assignedTo?.message}
               options={[
                 { label: 'Unassigned', value: '' },
-                ...projectMembers.map((m: any) => ({ label: m.name || m, value: m._id || m }))
+                ...projectMembers.map((m: unknown) => {
+                  const mObj = typeof m === 'string' ? { _id: m, name: m } : m as { _id: string, name?: string };
+                  return { label: mObj.name || mObj._id || 'Unknown', value: mObj._id || '' };
+                })
               ]}
               disabled={!selectedProjectId}
             />

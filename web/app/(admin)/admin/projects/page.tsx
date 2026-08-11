@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Search, MoreVertical, Edit2, Shield, Calendar, Users as UsersIcon, Trash2 } from 'lucide-react';
+import { Plus, Search, MoreVertical, Edit2, Shield, Calendar, Users as UsersIcon, Trash2, Briefcase } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -12,7 +12,7 @@ import { format } from 'date-fns';
 import { projectService } from '@/services/project.service';
 import { userService } from '@/services/user.service';
 import { useAuth } from '@/providers/AuthProvider';
-import { UserRole, ProjectStatus, Project } from '@/types';
+import { UserRole, ProjectStatus, Project, ApiError } from '@/types';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -68,19 +68,19 @@ export default function ProjectsPage() {
       toast.success('Project created successfully');
       closeModal();
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast.error(error.response?.data?.message || 'Failed to create project');
     },
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: any }) => projectService.updateProject(id, data),
+    mutationFn: ({ id, data }: { id: string; data: Partial<ProjectFormValues> }) => projectService.updateProject(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['projects'] });
       toast.success('Project updated successfully');
       closeModal();
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast.error(error.response?.data?.message || 'Failed to update project');
     },
   });
@@ -91,7 +91,7 @@ export default function ProjectsPage() {
       queryClient.invalidateQueries({ queryKey: ['projects'] });
       toast.success('Project deleted');
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast.error(error.response?.data?.message || 'Failed to delete project');
     },
   });
@@ -124,7 +124,7 @@ export default function ProjectsPage() {
       name: project.name,
       description: project.description,
       status: project.status,
-      members: project.members.map((m: any) => m._id || m),
+      members: project.members.map((m: { _id?: string } | string) => typeof m === 'string' ? m : m._id),
     });
     setIsModalOpen(true);
   };
@@ -255,7 +255,7 @@ export default function ProjectsPage() {
                   </Badge>
                   
                   {/* Actions Dropdown / Icons */}
-                  {(currentUser?.role === UserRole.ADMIN || (currentUser?.role === UserRole.MANAGER && (project.createdBy as any)._id === currentUser?._id)) && (
+                  {(currentUser?.role === UserRole.ADMIN || (currentUser?.role === UserRole.MANAGER && (project.createdBy as { _id?: string })._id === currentUser?._id)) && (
                     <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                       <button 
                         onClick={() => openEditModal(project)}
@@ -295,14 +295,17 @@ export default function ProjectsPage() {
                   {/* Team Members */}
                   <div className="flex items-center">
                     <div className="flex -space-x-2 mr-2">
-                      {project.members.slice(0, 3).map((member: any) => (
-                        <Avatar 
-                          key={member._id} 
-                          name={member.name} 
-                          size="sm" 
-                          className="border-2 border-white"
-                        />
-                      ))}
+                      {project.members.slice(0, 3).map((member: unknown) => {
+                        const m = typeof member === 'string' ? { _id: member, name: 'User' } : member as { _id: string, name?: string };
+                        return (
+                          <Avatar 
+                            key={m._id} 
+                            name={m.name || 'User'} 
+                            size="sm" 
+                            className="border-2 border-white"
+                          />
+                        );
+                      })}
                       {project.members.length > 3 && (
                         <div className="w-8 h-8 rounded-full bg-slate-100 border-2 border-white flex items-center justify-center text-xs font-medium text-slate-600">
                           +{project.members.length - 3}

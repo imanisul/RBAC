@@ -15,9 +15,9 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProvider({ children, hasSession = true }: { children: ReactNode, hasSession?: boolean }) {
   const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(hasSession);
 
   const refreshUser = useCallback(async () => {
     try {
@@ -32,6 +32,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const init = async () => {
+      if (!hasSession) {
+        setIsLoading(false);
+        return;
+      }
       try {
         const res = await authService.getMe();
         if (res.success && res.data) {
@@ -44,7 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     };
     init();
-  }, []);
+  }, [hasSession]);
 
   const login = async (payload: LoginPayload) => {
     const res = await authService.login(payload);

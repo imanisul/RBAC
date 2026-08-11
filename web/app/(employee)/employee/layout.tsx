@@ -5,35 +5,43 @@ import { useRouter, usePathname } from 'next/navigation';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Navbar } from '@/components/layout/Navbar';
 import { useAuth } from '@/providers/AuthProvider';
+import { UserRole } from '@/types';
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+export default function EmployeeLayout({ children }: { children: React.ReactNode }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const { isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
-  // Redirect to login if not authenticated
+  // Redirect to login if not authenticated or not EMPLOYEE
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      router.replace('/login');
+    if (!isLoading) {
+      if (!isAuthenticated) {
+        router.replace('/login');
+      } else if (user?.role !== UserRole.EMPLOYEE) {
+        // Redirect non-employees to their respective dashboards
+        const target = user?.role === UserRole.ADMIN ? '/admin' : '/manager';
+        router.replace(target);
+      }
     }
-  }, [isAuthenticated, isLoading, router]);
+  }, [isAuthenticated, isLoading, user, router]);
 
   // Close sidebar on route change (mobile)
   useEffect(() => {
-    setIsSidebarOpen(false);
+    const t = setTimeout(() => setIsSidebarOpen(false), 0);
+    return () => clearTimeout(t);
   }, [pathname]);
 
-  if (isLoading || !isAuthenticated) {
+  if (isLoading || !isAuthenticated || user?.role !== UserRole.EMPLOYEE) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="skeleton w-12 h-12 rounded-full" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen relative">
       <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
       
       <div className="lg:pl-64 flex flex-col min-h-screen transition-all duration-300">

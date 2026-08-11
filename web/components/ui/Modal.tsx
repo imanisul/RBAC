@@ -17,6 +17,7 @@ export function Modal({ isOpen, onClose, title, description, children, className
   const [mounted, setMounted] = React.useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line
     setMounted(true);
   }, []);
 

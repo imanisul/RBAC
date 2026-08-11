@@ -14,19 +14,19 @@ import { objectIdParamSchema, paginationSchema } from '../validators/common.vali
 
 const router = Router();
 
-// All user routes require authentication and ADMIN role
-router.use(authenticate);
-router.use(authorize(UserRole.ADMIN));
-
-// GET /api/users
-router.get('/', validate(paginationSchema, 'query'), (req, res, next) =>
+// GET /api/users (Admin and Manager)
+router.get('/', authenticate, authorize(UserRole.ADMIN, UserRole.MANAGER), validate(paginationSchema, 'query'), (req, res, next) =>
   userController.list(req, res, next)
 );
 
 // GET /api/users/:id
-router.get('/:id', validate(objectIdParamSchema, 'params'), (req, res, next) =>
+router.get('/:id', authenticate, authorize(UserRole.ADMIN, UserRole.MANAGER), validate(objectIdParamSchema, 'params'), (req, res, next) =>
   userController.getById(req, res, next)
 );
+
+// All subsequent routes require ADMIN role exclusively
+router.use(authenticate);
+router.use(authorize(UserRole.ADMIN));
 
 // POST /api/users
 router.post('/', validate(createUserSchema), (req, res, next) =>

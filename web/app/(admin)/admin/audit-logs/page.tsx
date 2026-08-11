@@ -25,16 +25,6 @@ export default function AuditLogsPage() {
   const [actionFilter, setActionFilter] = useState('');
   const [resourceFilter, setResourceFilter] = useState('');
 
-  // Check permissions (Admin/Manager only)
-  if (!currentUser || (currentUser.role !== UserRole.ADMIN && currentUser.role !== UserRole.MANAGER)) {
-    return (
-      <div className="flex flex-col items-center justify-center py-20 text-center">
-        <ShieldAlert className="w-16 h-16 text-slate-300 mb-4" />
-        <h2 className="text-xl font-semibold text-slate-900">Access Denied</h2>
-        <p className="text-slate-500 mt-2">You don't have permission to view audit logs.</p>
-      </div>
-    );
-  }
 
   // Fetch logs
   const { data: response, isLoading } = useQuery({
@@ -47,6 +37,17 @@ export default function AuditLogsPage() {
       resource: resourceFilter
     }),
   });
+
+  // Check permissions (Admin/Manager only)
+  if (!currentUser || (currentUser.role !== UserRole.ADMIN && currentUser.role !== UserRole.MANAGER)) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center">
+        <ShieldAlert className="w-16 h-16 text-slate-300 mb-4" />
+        <h2 className="text-xl font-semibold text-slate-900">Access Denied</h2>
+        <p className="text-slate-500 mt-2">You don&apos;t have permission to view audit logs.</p>
+      </div>
+    );
+  }
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,7 +74,7 @@ export default function AuditLogsPage() {
     return 'default';
   };
 
-  const formatMetadata = (metadata: any) => {
+  const formatMetadata = (metadata: Record<string, unknown> | undefined | null) => {
     if (!metadata) return null;
     
     // Format JSON object into readable strings
@@ -187,9 +188,9 @@ export default function AuditLogsPage() {
                     <td className="px-6 py-4">
                       {log.userId ? (
                         <div className="flex items-center gap-3">
-                          <Avatar name={(log.userId as any).name || 'System'} size="sm" />
+                          <Avatar name={(log.userId as { name: string }).name || 'System'} size="sm" />
                           <div>
-                            <div className="font-medium text-slate-900">{(log.userId as any).name}</div>
+                            <div className="font-medium text-slate-900">{(log.userId as { name: string }).name}</div>
                             <div className="text-xs text-slate-500">{log.ipAddress || 'Unknown IP'}</div>
                           </div>
                         </div>

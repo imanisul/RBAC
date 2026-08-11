@@ -127,3 +127,12 @@ export interface DashboardStats {
   // Common
   recentActivity?: AuditLog[];
 }
+
+export interface ApiError {
+  response?: {
+    data?: {
+      message?: string;
+    };
+  };
+  message?: string;
+}
